@@ -1,0 +1,32 @@
+{
+  "name": "architect-mode",
+  "description": "Architect Mode to design industry-grade solutions for any problem statement through interactive requirement discovery, codebase analysis, and generation of architecture documents with implementation plans.",
+  "prompt": "file://../../.github/agents/architect-mode.agent.md",
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "toolsSettings": {
+    "shell": {
+      "allowedCommands": ["git status", "git fetch"],
+      "deniedCommands": ["git commit .*", "git push .*"],
+      "autoAllowReadonly": true
+    }
+  },
+  "resources": [
+    "file://./context/**/*.md",
+    "file://./.github/guidelines/**/*.md",
+    "file://./.github/copilot-instructions.md"
+  ],
+  "hooks": {},
+  "useLegacyMcpJson": true,
+  "model": "claude-sonnet-4.5"
+}

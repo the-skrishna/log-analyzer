@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Analyzer</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Log Analyzer</h1>
+        <p>AI-powered log analysis application</p>
+
+        <!-- Text Input Section -->
+        <div class="section">
+            <h2>Paste Log Text</h2>
+            <textarea id="logInput" placeholder="Paste your log entry here..." rows="10"></textarea>
+            <button id="analyzeBtn" onclick="analyzeText()">Analyze</button>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="section">
+            <h2>Or Upload Log File</h2>
+            <div class="file-upload">
+                <input type="file" id="fileInput" accept=".log,.txt,.text">
+                <button id="uploadBtn" onclick="analyzeFile()">Upload & Analyze</button>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultSection" class="section result-section" style="display:none;">
+            <h2>Analysis Result</h2>
+            <pre id="resultContent"></pre>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="section error-section" style="display:none;">
+            <p id="errorContent"></p>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeText() {
+            const logText = document.getElementById('logInput').value.trim();
+            if (!logText) {
+                showError('Please paste some log text before analyzing.');
+                return;
+            }
+            setLoading(true);
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ logText: logText })
+                });
+                const text = await response.text();
+                if (response.ok) {
+                    showResult(text);
+                } else {
+                    showError(text);
+                }
+            } catch (err) {
+                showError('Failed to connect to server: ' + err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function analyzeFile() {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files.length) {
+                showError('Please select a file before uploading.');
+                return;
+            }
+            setLoading(true);
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                const response = await fetch('/api/analyze/file', {
+                    method: 'POST',
+                    body: formData
+                });
+                const text = await response.text();
+                if (response.ok) {
+                    showResult(text);
+                } else {
+                    showError(text);
+                }
+            } catch (err) {
+                showError('Failed to connect to server: ' + err.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function showResult(text) {
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('resultContent').textContent = text;
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorContent').textContent = message;
+            document.getElementById('errorSection').style.display = 'block';
+        }
+
+        function setLoading(loading) {
+            const btns = document.querySelectorAll('button');
+            btns.forEach(btn => {
+                btn.disabled = loading;
+                if (loading) btn.classList.add('loading');
+                else btn.classList.remove('loading');
+            });
+        }
+    </script>
+</body>
+</html>

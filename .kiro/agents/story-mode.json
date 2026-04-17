@@ -1,0 +1,24 @@
+{
+  "name": "story-mode",
+  "description": "This is the mode to use when writing user stories.",
+  "prompt": "file://../../.github/agents/story-mode.agent.md",
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "toolsSettings": {},
+  "resources": [
+    "file://./context/**/*.md"
+  ],
+  "hooks": {},
+  "useLegacyMcpJson": false,
+  "model": "claude-sonnet-4.5"
+}
